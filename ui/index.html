@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPT Polytechnic Udemy Business Automation Suite</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="three.min.js"></script>
+</head>
+<body>
+  <div class="spatial-app">
+    <!-- Top System Header Bar -->
+    <header class="system-header">
+      <div class="header-left">
+        <div class="brand-glyph">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#FF6B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="#FF6B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="#FF6B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="header-titles">
+          <span class="system-title">FPT POLYTECHNIC // UDEMY AUTOMATION</span>
+          <span class="system-subtitle">SPATIAL TELEMETRY &amp; TACTILE CONTROLLER V3.2</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="connection-status">
+          <span class="status-indicator-dot" id="system-led"></span>
+          <span class="status-indicator-label" id="system-status-text">INITIALIZING ENGINE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Spatial Dashboard Layout -->
+    <main class="dashboard-viewport">
+      <!-- Left Column: Input Deck & Tactile Controls & Telemetry -->
+      <section class="spatial-column left-deck">
+        
+        <!-- Module 1: Learning Path URL Deck -->
+        <div class="spatial-card" data-tilt>
+          <div class="card-specular-overlay"></div>
+          <div class="card-inner-depth">
+            <div class="card-header-bar">
+              <div class="card-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6B2B" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>LEARNING PATH TARGET</span>
+              </div>
+              <span class="mono-badge">HTTPS / FPL.UDEMY</span>
+            </div>
+
+            <div class="url-input-group">
+              <div class="recessed-input-slot">
+                <input type="text" id="lp-url-input" spellcheck="false" placeholder="https://fpl.udemy.com/learning-paths/12423213/" value="https://fpl.udemy.com/learning-paths/12423213/">
+              </div>
+              <button class="tactile-btn btn-utility" id="btn-paste" title="Paste URL from Clipboard">
+                <div class="btn-top-facet">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                  </svg>
+                  <span>PASTE</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 2: Tactile Mechanical Control Deck -->
+        <div class="spatial-card" data-tilt>
+          <div class="card-specular-overlay"></div>
+          <div class="card-inner-depth">
+            <div class="card-header-bar">
+              <div class="card-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6B2B" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>TACTILE HARDWARE CONTROLLER</span>
+              </div>
+              <span class="spec-label">HIGH SPEED 4.0X // SEEK 99%</span>
+            </div>
+
+            <!-- 2x2 Symmetrical Hardware Grid -->
+            <div class="control-grid">
+              <!-- Primary: Launch Browser -->
+              <button class="tactile-btn btn-browser" id="btn-open-browser">
+                <div class="btn-top-facet">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                  <div class="btn-text-block">
+                    <span class="btn-primary-text">1. LAUNCH BROWSER</span>
+                    <span class="btn-sub-text">Persistent Session</span>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Primary: Start / Resume Automation -->
+              <button class="tactile-btn btn-start" id="btn-start">
+                <div class="btn-top-facet">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <div class="btn-text-block">
+                    <span class="btn-primary-text">2. EXECUTE PIPELINE</span>
+                    <span class="btn-sub-text">Start / Resume Engine</span>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Secondary: Pause / Continue -->
+              <button class="tactile-btn btn-pause" id="btn-pause" disabled>
+                <div class="btn-top-facet">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="icon-pause">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                  </svg>
+                  <div class="btn-text-block">
+                    <span class="btn-primary-text" id="text-pause">PAUSE ENGINE</span>
+                    <span class="btn-sub-text">Freeze Execution Loop</span>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Secondary: Stop Automation -->
+              <button class="tactile-btn btn-stop" id="btn-stop" disabled>
+                <div class="btn-top-facet">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                  </svg>
+                  <div class="btn-text-block">
+                    <span class="btn-primary-text">HALT EXECUTION</span>
+                    <span class="btn-sub-text">Immediate Stop</span>
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 3: Active Target & Spatial Progress Pipeline -->
+        <div class="spatial-card" data-tilt>
+          <div class="card-specular-overlay"></div>
+          <div class="card-inner-depth">
+            <div class="card-header-bar">
+              <div class="card-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6B2B" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span>EXECUTION PIPELINE</span>
+              </div>
+              <span class="active-badge" id="hud-badge">STANDBY</span>
+            </div>
+
+            <!-- Dynamic Active Lecture Ticker -->
+            <div class="active-task-container">
+              <div class="task-row">
+                <span class="task-label">CURRENT COURSE</span>
+                <span class="task-value mono" id="hud-course-name">--</span>
+              </div>
+              <div class="task-row">
+                <span class="task-label">ACTIVE SECTION</span>
+                <span class="task-value mono" id="hud-section-name">--</span>
+              </div>
+              <div class="task-row">
+                <span class="task-label">ACTIVE LECTURE</span>
+                <span class="task-value mono highlight" id="hud-lecture-name">--</span>
+              </div>
+            </div>
+
+            <!-- Recessed 3D Progress Bar Track -->
+            <div class="spatial-progress-wrapper">
+              <div class="progress-labels">
+                <span class="progress-title">LEARNING PATH COMPLETION</span>
+                <span class="progress-pct-mono" id="lp-progress-pct">0.0%</span>
+              </div>
+              <div class="recessed-progress-track">
+                <div class="extruded-progress-fill" id="lp-progress-bar" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: 3D Telemetry Core & Recessed Hardware Terminal -->
+      <section class="spatial-column right-deck">
+        
+        <!-- Module 4: 3D Telemetry Core Viewport -->
+        <div class="spatial-card core-viewport-card" data-tilt>
+          <div class="card-specular-overlay"></div>
+          <div class="card-inner-depth core-inner-depth">
+            <div class="core-header-overlay">
+              <div class="card-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6B2B" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                  <path d="M2 12h20"></path>
+                </svg>
+                <span>3D ORBITAL CORE // WEBGL</span>
+              </div>
+              <div class="core-mode-badge" id="core-state-badge">STATE: IDLE</div>
+            </div>
+
+            <!-- WebGL Canvas Host -->
+            <div class="three-canvas-container" id="three-container">
+              <canvas id="core-canvas"></canvas>
+            </div>
+
+            <!-- Telemetry Digital Readouts (Floating over Core) -->
+            <div class="telemetry-readouts-bar">
+              <div class="telemetry-metric">
+                <span class="metric-title">COURSES FINISHED</span>
+                <div class="metric-numeric-block">
+                  <span class="metric-value mono" id="stat-courses-done">0</span>
+                  <span class="metric-unit">UNITS</span>
+                </div>
+              </div>
+              
+              <div class="telemetry-separator"></div>
+
+              <div class="telemetry-metric">
+                <span class="metric-title">LECTURES PROCESSED</span>
+                <div class="metric-numeric-block">
+                  <span class="metric-value mono" id="stat-lectures-done">0</span>
+                  <span class="metric-unit">ITEMS</span>
+                </div>
+              </div>
+
+              <div class="telemetry-separator"></div>
+
+              <div class="telemetry-metric">
+                <span class="metric-title">ACTIVE PIPELINE</span>
+                <div class="metric-numeric-block">
+                  <span class="metric-value mono" id="stat-engine-state">STANDBY</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 5: Recessed Hardware Terminal Log -->
+        <div class="spatial-card terminal-card" data-tilt>
+          <div class="card-specular-overlay"></div>
+          <div class="card-inner-depth terminal-inner-depth">
+            <div class="card-header-bar terminal-header">
+              <div class="card-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6B2B" stroke-width="2">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+                <span>SYSTEM EXECUTION TERMINAL</span>
+              </div>
+              
+              <div class="terminal-actions">
+                <button class="terminal-btn" id="btn-copy-log" title="Copy Log to Clipboard">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>COPY</span>
+                </button>
+                <button class="terminal-btn" id="btn-clear-log" title="Clear Console">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                  </svg>
+                  <span>CLEAR</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Recessed Monospace Terminal Console (Dynamic Entries Only) -->
+            <div class="recessed-terminal-view" id="terminal-view"></div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="system-footer">
+      <div class="footer-segment">
+        <span class="footer-key">AUTOMATION CORE:</span>
+        <span class="footer-val mono">PLAYWRIGHT ANTI-DETECT ENGINE</span>
+      </div>
+      <div class="footer-segment">
+        <span class="footer-key">AUDIO/VIDEO:</span>
+        <span class="footer-val mono">MUTED • 4.0X FAST-FORWARD • 99% SEEK</span>
+      </div>
+      <div class="footer-segment">
+        <span class="footer-key">DOCUMENTS:</span>
+        <span class="footer-val mono">DYNAMIC SCROLL • 0.3S COMPLETION DETECT</span>
+      </div>
+      <div class="footer-segment">
+        <span class="footer-key">QUIZ ENGINE:</span>
+        <span class="footer-val mono">TRIAL &amp; ERROR HEURISTIC</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

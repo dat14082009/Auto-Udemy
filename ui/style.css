@@ -1,0 +1,913 @@
+/* ==========================================================================
+   SPATIAL TACTILE CONTROLLER - STUDIO DESKTOP THEME v3.2
+   Inspired by Linear, Raycast, Teenage Engineering, Spline.
+   Strict Rules: Deep Matte Carbon & Obsidian, No Neon Gradients, No Emojis.
+   ========================================================================== */
+
+:root {
+  --bg-obsidian: #08090C;
+  --bg-card: #101217;
+  --bg-card-elevated: #151820;
+  --bg-recessed: #0A0C0F;
+  --bg-subtle: rgba(255, 255, 255, 0.03);
+
+  --border-matte: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(255, 107, 43, 0.5);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+
+  --amber-industrial: #FF6B2B;
+  --amber-dim: rgba(255, 107, 43, 0.15);
+  --amber-glow: rgba(255, 107, 43, 0.35);
+
+  --emerald-completion: #10B981;
+  --emerald-dim: rgba(16, 185, 129, 0.15);
+  --emerald-glow: rgba(16, 185, 129, 0.35);
+
+  --crimson-halt: #EF4444;
+  --crimson-dim: rgba(239, 68, 68, 0.15);
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-mono-highlight: #E2E8F0;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+  --shadow-bevel-lip: #050608;
+  --shadow-diffuse: rgba(0, 0, 0, 0.55);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Base App Container */
+.spatial-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #131720 0%, #08090C 70%);
+}
+
+/* ==========================================================================
+   SYSTEM HEADER
+   ========================================================================== */
+.system-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: rgba(13, 15, 20, 0.95);
+  border-bottom: 1px solid var(--border-matte);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-matte);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.system-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.system-subtitle {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-matte);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.status-indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748B;
+  box-shadow: 0 0 8px rgba(100, 116, 139, 0.5);
+  transition: all 0.3s ease;
+}
+
+.status-indicator-dot.active {
+  background: var(--amber-industrial);
+  box-shadow: 0 0 10px var(--amber-glow);
+  animation: pulseAmber 1.8s infinite;
+}
+
+.status-indicator-dot.completed {
+  background: var(--emerald-completion);
+  box-shadow: 0 0 10px var(--emerald-glow);
+}
+
+.status-indicator-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+@keyframes pulseAmber {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+/* ==========================================================================
+   MAIN DASHBOARD VIEWPORT (3D PERSPECTIVE)
+   ========================================================================== */
+.dashboard-viewport {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.spatial-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform-style: preserve-3d;
+  min-height: 0;
+}
+
+/* ==========================================================================
+   SPATIAL 3D CARDS & SPECULAR LIGHTING (CLICK-SAFE)
+   ========================================================================== */
+.spatial-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-matte);
+  border-radius: 12px;
+  transform-style: preserve-3d;
+  box-shadow: 
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  will-change: transform;
+  overflow: hidden;
+}
+
+.spatial-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* CRITICAL FIX 1: Overlays must never intercept clicks! */
+.card-specular-overlay,
+.card-specular-overlay::before,
+.card-specular-overlay::after,
+.spatial-card::before,
+.spatial-card::after,
+.three-canvas-container::before,
+.three-canvas-container::after,
+.core-header-overlay {
+  pointer-events: none !important;
+}
+
+.card-specular-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 10;
+}
+
+.spatial-card:hover .card-specular-overlay {
+  opacity: 1;
+}
+
+.card-inner-depth {
+  position: relative;
+  padding: 14px 16px;
+  transform: translateZ(10px);
+  transform-style: preserve-3d;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.card-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.card-tag svg {
+  flex-shrink: 0;
+}
+
+.mono-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+.spec-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--amber-industrial);
+  background: var(--amber-dim);
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 107, 43, 0.25);
+}
+
+/* ==========================================================================
+   MODULE 1: RECESSED URL INPUT DECK
+   ========================================================================== */
+.url-input-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+  transform: translateZ(20px);
+}
+
+.recessed-input-slot {
+  flex: 1;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-matte);
+  border-radius: 8px;
+  padding: 2px 10px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+}
+
+.recessed-input-slot:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 107, 43, 0.2);
+}
+
+.recessed-input-slot input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-mono-highlight);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 0;
+  position: relative;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+}
+
+.recessed-input-slot input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   CRITICAL FIX 1: TACTILE 3D MECHANICAL HARDWARE BUTTONS
+   Ensure buttons are on top and pointer-events are fully active.
+   ========================================================================== */
+button,
+input,
+select,
+textarea,
+.tactile-btn,
+.terminal-btn {
+  position: relative;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+  transform: translateZ(20px);
+}
+
+.tactile-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  transform-style: preserve-3d;
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1), filter 0.15s ease;
+  outline: none;
+}
+
+/* Sub-elements inside buttons must not swallow or diverge mouse events */
+.tactile-btn * {
+  pointer-events: none !important;
+}
+
+.tactile-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+.btn-top-facet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 4px 0 var(--shadow-bevel-lip),
+    0 6px 12px var(--shadow-diffuse),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: all 0.08s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tactile-btn:hover .btn-top-facet {
+  filter: brightness(1.12);
+}
+
+.tactile-btn:active .btn-top-facet {
+  transform: translateY(3px) translateZ(-4px);
+  box-shadow: 
+    0 1px 0 var(--shadow-bevel-lip),
+    0 2px 4px var(--shadow-diffuse),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.btn-text-block {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.btn-primary-text {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.btn-sub-text {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+/* Button Variants */
+.btn-utility {
+  flex-shrink: 0;
+}
+
+.btn-utility .btn-top-facet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #181C24;
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-matte);
+  box-shadow: 
+    0 3px 0 var(--shadow-bevel-lip),
+    0 4px 8px var(--shadow-diffuse),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.btn-utility span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Control Grid (2x2 Hardware Switch Matrix) */
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  position: relative;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+  transform: translateZ(20px);
+}
+
+.btn-browser .btn-top-facet {
+  background: linear-gradient(180deg, #1E293B 0%, #151D2A 100%);
+  color: #38BDF8;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.btn-start .btn-top-facet {
+  background: linear-gradient(180deg, #EA580C 0%, #C2410C 100%);
+  color: #FFFFFF;
+  border-color: rgba(255, 107, 43, 0.4);
+}
+
+.btn-start:hover .btn-top-facet {
+  filter: brightness(1.15);
+}
+
+.btn-pause .btn-top-facet {
+  background: linear-gradient(180deg, #2A2418 0%, #1D1912 100%);
+  color: #F59E0B;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.btn-pause.resumed .btn-top-facet {
+  background: linear-gradient(180deg, #14281E 0%, #0D1C14 100%);
+  color: #10B981;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.btn-stop .btn-top-facet {
+  background: linear-gradient(180deg, #2D1517 0%, #1F0E10 100%);
+  color: #EF4444;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* ==========================================================================
+   MODULE 3: ACTIVE TARGET & SPATIAL PROGRESS PIPELINE
+   ========================================================================== */
+.active-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.active-badge.running {
+  background: var(--amber-dim);
+  border-color: rgba(255, 107, 43, 0.3);
+  color: var(--amber-industrial);
+}
+
+.active-badge.completed {
+  background: var(--emerald-dim);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--emerald-completion);
+}
+
+.active-task-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-matte);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  margin-bottom: 14px;
+}
+
+.task-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.task-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.task-value {
+  font-size: 11px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-value.highlight {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.spatial-progress-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.progress-pct-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber-industrial);
+}
+
+.recessed-progress-track {
+  position: relative;
+  height: 10px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-matte);
+  border-radius: 6px;
+  box-shadow: 
+    inset 0 2px 6px rgba(0, 0, 0, 0.8),
+    inset 0 1px 2px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+.extruded-progress-fill {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, #C2410C 0%, #FF6B2B 100%);
+  border-radius: 4px;
+  box-shadow: 
+    0 0 10px var(--amber-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extruded-progress-fill.completed {
+  background: linear-gradient(90deg, #059669 0%, #10B981 100%);
+  box-shadow: 0 0 10px var(--emerald-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ==========================================================================
+   MODULE 4: 3D TELEMETRY CORE (THREE.JS / WEBGL)
+   ========================================================================== */
+.core-viewport-card {
+  flex: 1.1;
+  min-height: 250px;
+}
+
+.core-inner-depth {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px 16px;
+}
+
+.core-header-overlay {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+}
+
+.core-mode-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(16, 18, 23, 0.85);
+  border: 1px solid var(--border-matte);
+  color: var(--text-secondary);
+  backdrop-filter: blur(8px);
+}
+
+.three-canvas-container {
+  flex: 1;
+  width: 100%;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #151821 0%, #0A0C10 70%);
+}
+
+#core-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  pointer-events: none;
+}
+
+.telemetry-readouts-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-matte);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 10px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 30;
+}
+
+.telemetry-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.metric-numeric-block {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.metric-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.metric-unit {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.telemetry-separator {
+  width: 1px;
+  height: 24px;
+  background: var(--border-matte);
+}
+
+/* ==========================================================================
+   MODULE 5: RECESSED HARDWARE TERMINAL LOG
+   ========================================================================== */
+.terminal-card {
+  flex: 1.15;
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+
+.terminal-inner-depth {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px 16px;
+}
+
+.terminal-header {
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 50;
+}
+
+.terminal-actions {
+  display: flex;
+  gap: 6px;
+  position: relative;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+}
+
+.terminal-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-matte);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+}
+
+.terminal-btn * {
+  pointer-events: none !important;
+}
+
+.terminal-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.terminal-btn:active {
+  transform: translateY(1px);
+}
+
+.recessed-terminal-view {
+  flex: 1;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-matte);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  box-shadow: 
+    inset 0 3px 8px rgba(0, 0, 0, 0.7),
+    inset 0 1px 3px rgba(0, 0, 0, 0.9);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  position: relative;
+  z-index: 20;
+}
+
+.recessed-terminal-view::-webkit-scrollbar {
+  width: 6px;
+}
+
+.recessed-terminal-view::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+
+.recessed-terminal-view::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.log-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+  word-break: break-all;
+}
+
+.log-time {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  font-size: 10px;
+}
+
+.log-tag {
+  color: #94A3B8;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.log-level {
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.log-level.info, .log-level.online, .log-level.ready {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38BDF8;
+}
+
+.log-level.warn, .log-level.paused {
+  background: var(--amber-dim);
+  color: var(--amber-industrial);
+}
+
+.log-level.error {
+  background: var(--crimson-dim);
+  color: var(--crimson-halt);
+}
+
+.log-level.success, .log-level.completed {
+  background: var(--emerald-dim);
+  color: var(--emerald-completion);
+}
+
+.log-level.action {
+  background: rgba(168, 85, 247, 0.18);
+  color: #C084FC;
+}
+
+.log-msg {
+  color: var(--text-mono-highlight);
+}
+
+/* ==========================================================================
+   SYSTEM FOOTER
+   ========================================================================== */
+.system-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 20px;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-matte);
+  font-size: 10px;
+}
+
+.footer-segment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-key {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.footer-val {
+  color: var(--text-secondary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
