@@ -61,7 +61,10 @@ udemy/
 │   ├── app.js                   # Logic render Three.js Orbital Core & telemetry
 │   └── three.min.js             # Thư viện đồ họa 3D Three.js WebGL
 │
+├── dist/                        # Thư mục chứa file EXE đóng gói độc lập
+│   └── FPL_Udemy_Automation.exe # File chạy trực tiếp không cần cài Python
 ├── main.py                      # Điểm khởi chạy ứng dụng chính (Entry point)
+├── udemy_automation.spec        # Cấu hình đóng gói PyInstaller
 ├── test_automation.py           # Test suite tự động với Mock Udemy Server (100% PASS)
 ├── requirements.txt             # Danh sách thư viện Python phụ thuộc
 ├── run.bat                      # Script khởi chạy 1-click trên Windows
@@ -72,7 +75,11 @@ udemy/
 
 ## 🚀 HƯỚNG DẪN SỬ DỤNG NHANH
 
-### Bước 1: Khởi chạy ứng dụng
+### Cách 1: Sử dụng trực tiếp file EXE (Khuyên dùng)
+- Mở thư mục **`dist/`** và nhấp đúp chạy **`FPL_Udemy_Automation.exe`**.
+- Không cần cài đặt Python, không cần cài thư viện bên ngoài.
+
+### Cách 2: Khởi chạy từ mã nguồn Python
 - Nhấp đúp chuột vào file **`run.bat`**.
 - Script sẽ tự động kiểm tra Python, cài đặt thư viện cần thiết (`requirements.txt`) và mở bảng điều khiển Desktop.
 

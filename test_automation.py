@@ -10,7 +10,7 @@ import time
 import socket
 import threading
 import unittest
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 
 import core.selectors as sel
@@ -45,12 +45,20 @@ class MockUdemyHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         url_path = self.path
 
+        if "/favicon" in url_path:
+            self.send_response(204)
+            self.end_headers()
+            return
+
         if "/learning-paths/" in url_path:
+            html = self.generate_learning_path_html()
+            encoded = html.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.send_header("Connection", "close")
             self.end_headers()
-            html = self.generate_learning_path_html()
-            self.wfile.write(html.encode("utf-8"))
+            self.wfile.write(encoded)
 
         elif "/course/" in url_path:
             # Detect lecture id from path e.g. /lecture/18, /lecture/19, /lecture/20, /lecture/21
@@ -59,15 +67,20 @@ class MockUdemyHandler(BaseHTTPRequestHandler):
                     MOCK_STATE["current_lecture"] = lec_id
                     break
 
+            html = self.generate_course_player_html()
+            encoded = html.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.send_header("Connection", "close")
             self.end_headers()
-            html = self.generate_course_player_html()
-            self.wfile.write(html.encode("utf-8"))
+            self.wfile.write(encoded)
 
         else:
             self.send_response(302)
             self.send_header("Location", "/learning-paths/poly-soa2042/")
+            self.send_header("Content-Length", "0")
+            self.send_header("Connection", "close")
             self.end_headers()
 
     def generate_learning_path_html(self) -> str:
@@ -389,12 +402,19 @@ class MockUdemyHandler(BaseHTTPRequestHandler):
         return html
 
 
+class SilentThreadingHTTPServer(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        # Ignore normal client disconnects/aborts cleanly
+        pass
+
+
 class AutomationTestSuite(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # 1. Start mock server
         cls.port = get_free_port()
-        cls.server = HTTPServer(("127.0.0.1", cls.port), MockUdemyHandler)
+        cls.server = SilentThreadingHTTPServer(("127.0.0.1", cls.port), MockUdemyHandler)
+        cls.server.daemon_threads = True
         cls.server_thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.server_thread.start()
         cls.base_url = f"http://127.0.0.1:{cls.port}"
@@ -592,6 +612,55 @@ class AutomationTestSuite(unittest.TestCase):
         found_item = self.bot.find_and_click_first_uncompleted_lecture()
         self.assertIsNotNone(found_item, "Must find and click first uncompleted lecture directly.")
         self.assertIn("18", found_item.get("title", ""), "Direct click must target Lecture 18.")
+
+    def test_10_click_uncompleted_course_fallback(self):
+        """Phase 2 QA: Direct fallback click via bot.click_uncompleted_course_on_path()."""
+        self.page.goto(f"{self.base_url}/learning-paths/poly-soa2042/")
+        self.assertTrue(self.bot.is_learning_path_page())
+
+        # Test clicking Course #3 (index 2) via fallback evaluator
+        clicked = self.bot.click_uncompleted_course_on_path(2)
+        self.assertTrue(clicked, "click_uncompleted_course_on_path(2) should return True for valid course.")
+
+        # Ensure navigation was triggered
+        self.page.wait_for_url("**/course/**", timeout=5000)
+        self.page.wait_for_load_state("domcontentloaded", timeout=5000)
+        self.assertIn("/course/", self.page.url, "Clicking course on path should navigate to /course/ URL.")
+
+        # Test out-of-range index returns False safely without error
+        self.page.goto(f"{self.base_url}/learning-paths/poly-soa2042/")
+        invalid_clicked = self.bot.click_uncompleted_course_on_path(999)
+        self.assertFalse(invalid_clicked, "click_uncompleted_course_on_path(999) should return False for out-of-range index.")
+
+        # Test negative index returns False safely
+        neg_clicked = self.bot.click_uncompleted_course_on_path(-1)
+        self.assertFalse(neg_clicked, "click_uncompleted_course_on_path(-1) should return False for negative index.")
+
+    def test_11_is_lecture_completed_guards(self):
+        """Phase 4 QA: Verify guard against empty string or whitespace matching in is_lecture_completed()."""
+        self.page.goto(f"{self.base_url}/course/docker-beginner/learn/lecture/18")
+        self.bot.expand_section(1)
+
+        # Item 18 is uncompleted initially
+        MOCK_STATE["item_18_done"] = False
+
+        # 1. Test empty string title does not falsely match completed items
+        # Lecture 18 is not done, so passing empty/whitespace should not match any completed item
+        self.assertFalse(self.bot.is_lecture_completed(1, 4, lecture_title=""))
+        self.assertFalse(self.bot.is_lecture_completed(1, 4, lecture_title="   "))
+        self.assertFalse(self.bot.is_lecture_completed(1, 4, lecture_title="\n\t"))
+        self.assertFalse(self.bot.is_lecture_completed(1, 4, lecture_title=None))
+
+        # 2. Test short title (<3 chars) does not match randomly
+        self.assertFalse(self.bot.is_lecture_completed(1, 4, lecture_title="a"))
+        self.assertFalse(self.bot.is_lecture_completed(1, 4, lecture_title="18"))
+
+        # 3. Test accurate title matching when completed
+        MOCK_STATE["item_18_done"] = True
+        self.page.reload()
+        self.bot.expand_section(1)
+        self.assertTrue(self.bot.is_lecture_completed(1, 4, lecture_title="Bài 18: Dockerfile căn bản"))
+
 
 
 if __name__ == "__main__":

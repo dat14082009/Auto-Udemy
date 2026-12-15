@@ -936,7 +936,7 @@ class UdemyBot:
 
     def click_uncompleted_course_on_path(self, idx: int) -> bool:
         """Directly click the uncompleted course card via in-page JS."""
-        if not self.page:
+        if not self.page or idx < 0:
             return False
         return bool(self.page.evaluate("""
             (targetIdx) => {
@@ -1007,19 +1007,16 @@ class UdemyBot:
                         courseItems.push({ row, link, title });
                     }
                 }
-                            seenRows.add(row);
-                            seenTitles.add(title);
-                            courseItems.push({ row, link: row.querySelector('a') || h, title });
-                        }
-                    }
-                }
 
                 courseItems.sort((a, b) => a.row.getBoundingClientRect().top - b.row.getBoundingClientRect().top);
 
-                if (targetIdx < courseItems.length) {
+                if (targetIdx >= 0 && targetIdx < courseItems.length) {
                     const item = courseItems[targetIdx];
                     item.row.scrollIntoView({ block: 'center', behavior: 'instant' });
-                    const clickable = item.row.querySelector('a[href*="/course/"], a[href*="/learn/"], h3 a, h4 a, h3, h4, button, a') || item.link || item.row;
+                    const linkEl = item.row.querySelector('a[href*="/course/"], a[href*="/learn/"]') ||
+                                   item.row.querySelector('h3 a, h4 a, a') ||
+                                   (item.link && item.link.tagName && item.link.tagName.toLowerCase() === 'a' ? item.link : null);
+                    const clickable = linkEl || item.link || item.row.querySelector('button, h3, h4') || item.row;
                     clickable.click();
                     return true;
                 }
@@ -1667,14 +1664,16 @@ class UdemyBot:
                     const sidebar = document.querySelector('aside, [data-purpose="sidebar"], [class*="sidebar"], [class*="curriculum-navigation"]') || document;
 
                     // 1. Try by title match across top-level curriculum items in sidebar
-                    if (title) {
+                    const targetTitle = (title || '').trim();
+                    if (targetTitle.length >= 3) {
                         const rawItems = Array.from(sidebar.querySelectorAll(
                             'li[data-purpose="curriculum-item"], [data-purpose="curriculum-item"], li[class*="curriculum-item"], li:has(input[type="checkbox"])'
                         ));
                         const items = rawItems.filter(el => !rawItems.some(other => other !== el && other.contains(el)));
                         for (const item of items) {
                             const t = (item.innerText || '').trim();
-                            if (t.includes(title) || title.includes(t.split('\\n')[0])) {
+                            const firstLine = t.split('\\n')[0].trim();
+                            if (t && t.length >= 3 && (t.includes(targetTitle) || (firstLine.length >= 3 && targetTitle.includes(firstLine)))) {
                                 return isItemDone(item);
                             }
                         }
@@ -2124,17 +2123,6 @@ class UdemyBot:
                     break
                 else:
                     self.log(f"  ❌ Phương án #{idx + 1} chưa đúng, chuyển sang phương án tiếp theo...")
-
-            if not solved:
-                # Try skip if allowed
-                skip = self.page.locator('button[data-purpose="skip-question-button"], button:has-text("Bỏ qua câu hỏi")')
-                if skip.count() > 0:
-                    self.log("Bỏ qua câu hỏi này...")
-                    try:
-                        skip.first.click()
-                    except Exception:
-                        pass
-                    self.page.wait_for_timeout(2000)
 
             if not solved:
                 # Try skip if allowed

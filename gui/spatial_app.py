@@ -211,8 +211,17 @@ class DesktopAPI:
 def run_spatial_app():
     """Launch the pywebview Spatial 3D Desktop Application."""
     api = DesktopAPI()
-    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    html_path = os.path.join(project_root, "ui", "index.html")
+    if getattr(sys, 'frozen', False):
+        # In PyInstaller bundle, look in _MEIPASS or next to exe
+        meipass = getattr(sys, '_MEIPASS', None)
+        if meipass and os.path.exists(os.path.join(meipass, "ui", "index.html")):
+            html_path = os.path.join(meipass, "ui", "index.html")
+        else:
+            exe_dir = os.path.dirname(sys.executable)
+            html_path = os.path.join(exe_dir, "ui", "index.html")
+    else:
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        html_path = os.path.join(project_root, "ui", "index.html")
 
     window = webview.create_window(
         title="FPT Polytechnic Udemy Business // Spatial Controller v3.2",

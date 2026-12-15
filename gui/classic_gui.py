@@ -459,6 +459,11 @@ class UdemyAutomationGUI:
     def on_close(self):
         """Window close event handler."""
         self.cmd_queue.put(("QUIT", None))
+        if hasattr(self, "worker_thread") and self.worker_thread.is_alive():
+            try:
+                self.worker_thread.join(timeout=3.0)
+            except Exception:
+                pass
         self.root.destroy()
         sys.exit(0)
 
